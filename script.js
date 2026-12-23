@@ -89,8 +89,24 @@ function applySettings(){
 }
 function initMenu(){const toggle=document.getElementById("menuToggle"),nav=document.getElementById("mainNav");if(toggle&&nav){toggle.onclick=()=>nav.classList.toggle("open");nav.querySelectorAll("a").forEach(link=>link.onclick=()=>nav.classList.remove("open"))}}
 async function init(){
- try{const response=await fetch("/api/photos",{cache:"no-store"});if(response.ok){const data=await response.json();siteData.photos=data.photos||{}}}catch(error){console.warn("Using empty photo placeholders while the gallery service is unavailable.",error)}
- applySettings();renderCatalog();renderManagedPhotos();initMenu();
+ // Render the catalogue immediately. Photo storage must never block product listings.
+ applySettings();
+ renderCatalog();
+ initMenu();
+ renderManagedPhotos();
+ // Load the gallery independently; if the API is slow or unavailable, the catalogue stays visible.
+ try{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  const response=await fetch("/api/photos",{cache:"no-store",signal:controller.signal});
+  clearTimeout(timeout);
+  if(response.ok){
+   const data=await response.json();
+   siteData.photos=data.photos||{};
+   renderCatalog();
+   renderManagedPhotos();
+  }
+ }catch(error){console.warn("Gallery unavailable; showing catalogue with photo placeholders.",error)}
 }
 init();
 
