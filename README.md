@@ -1,6 +1,6 @@
-# Gicheha Farm
+# Kalro Farm
 
-Phase 1 recreation of the supplied KALRO Farm reference site, with the requested business name changed to **Gicheha Farm**.
+Phase 1 recreation of the supplied KALRO Farm reference site, with the requested business name changed to **Kalro Farm**.
 
 ## Files
 - `index.html` — single-page site structure
