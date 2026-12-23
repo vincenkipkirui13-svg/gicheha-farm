@@ -402,3 +402,25 @@
   .admin-product-row input,.admin-product-row select{font-size:13px!important}
   .admin-message,.admin-status,.empty-state{font-size:13px!important}
 }
+
+
+/* Category-page hero repair: these pages do not have a hero photo, so use a
+   deliberate dark farm-green background and readable white text instead of
+   inheriting the homepage's white-on-pale photo treatment. */
+.hero:not(#home){
+  background:linear-gradient(118deg,#123d26 0%,#1d5c36 58%,#356d43 100%)!important;
+  background-image:linear-gradient(118deg,#123d26 0%,#1d5c36 58%,#356d43 100%)!important;
+  color:#fff!important;
+  min-height:390px!important;
+  padding:58px max(7vw,24px)!important;
+}
+.hero:not(#home) .hero-copy{max-width:760px!important}
+.hero:not(#home) .hero h1{color:#fff!important}
+.hero:not(#home) .hero .eyebrow{color:#d7edcf!important}
+.hero:not(#home) .hero-copy>p:not(.eyebrow){color:#f0f5ed!important}
+.hero:not(#home) .hero-actions{margin-bottom:0!important}
+@media(max-width:680px){
+  .hero:not(#home){min-height:340px!important;padding:38px 5% 34px!important}
+  .hero:not(#home) h1{font-size:clamp(36px,9.5vw,44px)!important;line-height:1.08!important}
+  .hero:not(#home) .hero-copy>p:not(.eyebrow){font-size:15px!important}
+}
