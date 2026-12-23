@@ -129,7 +129,7 @@ function paint(){
     if(i===0){const flag=document.createElement('span');flag.className='photo-main';flag.textContent='MAIN';wrap.append(flag)}
     const controls=document.createElement('div');controls.className='photo-actions';
     if(i!==0){const main=document.createElement('button');main.type='button';main.className='secondary';main.textContent='Make main';main.onclick=()=>{const a=photos[activeBreed];photos[activeBreed]=[a[i],...a.filter((_,j)=>j!==i)];paint();renderBreedList();markDirty()};controls.append(main)}
-    const replace=document.createElement('button');replace.type='button';replace.className='secondary';replace.textContent='Replace';replace.onclick=()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/avif';picker.onchange=async()=>{const f=picker.files&&picker.files[0];if(!f)return;try{replace.disabled=true;replace.textContent='Uploading…';const url=await uploadOne(f);photos[activeBreed][i]=url;paint();renderBreedList();markDirty();message($('status'),'Photo replaced. Publish changes to make it live.')}catch(e){message($('status'),e.message,true)}finally{replace.disabled=false;replace.textContent='Replace'}};picker.click()};controls.append(replace);
+    const replace=document.createElement('button');replace.type='button';replace.className='secondary';replace.textContent='Replace';replace.onclick=()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/avif';picker.onchange=async()=>{const f=picker.files&&picker.files[0];if(!f)return;try{replace.disabled=true;replace.textContent='Uploading…';const url=await uploadOne(f);const next={...photos,[activeBreed]:photos[activeBreed].map((item,index)=>index===i?url:item)};const saved=await api('photos',{method:'POST',body:JSON.stringify({photos:next})});photos=clone(saved.photos||next);savedPhotos=clone(photos);dirty=false;paint();renderBreedList();markDirty();message($('status'),'Photo replaced and saved. The website gallery is updated.')}catch(e){message($('status'),e.message,true)}finally{replace.disabled=false;replace.textContent='Replace'}};picker.click()};controls.append(replace);
     const del=document.createElement('button');del.type='button';del.className='danger remove';del.textContent='Delete this photo';del.setAttribute('aria-label','Delete photo '+(i+1)+' from '+activeBreed);del.onclick=()=>{if(confirm('Delete photo '+(i+1)+' from '+activeBreed+' gallery? This removes only this photo from the gallery; publish changes to update the website.')){photos[activeBreed]=arr.filter((_,j)=>j!==i);paint();renderBreedList();markDirty();message($('status'),'Photo removed from the gallery. Publish changes to make it live.')}};controls.append(del);
     card.append(wrap,controls);$('grid').append(card)
   });
@@ -208,9 +208,10 @@ $('upload').addEventListener('click',async()=>{
   busy=true;$('upload').disabled=true;$('upload').textContent='Uploading 0/'+files.length+'…';
   try{
     const urls=[];for(let i=0;i<files.length;i++){$('upload').textContent='Uploading '+(i+1)+'/'+files.length+'…';urls.push(await uploadOne(files[i]))}
-    photos[breed]=mode==='append'?current.concat(urls):urls;
-    selectedFiles=[];$('files').value='';$('selectedCount').textContent='Upload complete';$('uploadMode').value='replace';paint();renderBreedList();markDirty();
-    message($('status'),files.length+' photo'+(files.length===1?'':'s')+' uploaded to '+breed+'. Publish changes to update the website.')
+    const next={...photos,[breed]:mode==='append'?current.concat(urls):urls};
+    const saved=await api('photos',{method:'POST',body:JSON.stringify({photos:next})});photos=clone(saved.photos||next);savedPhotos=clone(photos);dirty=false;
+    selectedFiles=[];$('files').value='';$('selectedCount').textContent='Upload complete and saved';$('uploadMode').value='replace';paint();renderBreedList();markDirty();
+    message($('status'),files.length+' photo'+(files.length===1?'':'s')+' uploaded, saved, and published to '+breed+'.')
   }catch(error){message($('status'),error.message,true)}
   finally{busy=false;$('upload').disabled=false;$('upload').textContent='Upload selected photos'}
 });
