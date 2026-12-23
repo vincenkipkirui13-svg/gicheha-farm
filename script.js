@@ -26,10 +26,21 @@ function createPhotoBox(item){
  if(!urls.length){const span=document.createElement("span");span.textContent="ADD PHOTO IN ADMIN";box.append(span);return box}
  box.classList.remove("empty-photo");
  const frame=document.createElement("div");frame.className="card-main-photo-frame";
- const main=document.createElement("img");main.className="card-main-photo";main.src=urls[0];main.alt=item.name+" photograph";main.loading="lazy";main.decoding="async";frame.append(main);box.append(frame);
+ const main=document.createElement("img");main.className="card-main-photo";main.alt=item.name+" photograph";main.loading="lazy";main.decoding="async";frame.append(main);box.append(frame);
+ let activeIndex=0;const failed=new Set();
+ const showPhoto=index=>{activeIndex=index;main.src=urls[index];main.hidden=false;frame.classList.remove("empty-photo");frame.querySelector(".photo-load-fallback")?.remove();};
+ main.onerror=()=>{
+  failed.add(activeIndex);
+  const next=urls.findIndex((url,index)=>!failed.has(index));
+  if(next>=0){showPhoto(next);return}
+  main.hidden=true;frame.classList.add("empty-photo");
+  let note=frame.querySelector(".photo-load-fallback");
+  if(!note){note=document.createElement("span");note.className="photo-load-fallback";note.textContent="Photos unavailable — replace them in Admin";frame.append(note)}
+ };
+ showPhoto(0);
  if(urls.length>1){
   const thumbs=document.createElement("div");thumbs.className="card-photo-thumbs";
-  urls.slice(1).forEach((url,index)=>{const button=document.createElement("button");button.type="button";button.className="card-photo-thumb";button.setAttribute("aria-label","Show "+item.name+" photo "+(index+2));const image=document.createElement("img");image.src=url;image.alt="";image.loading="lazy";button.append(image);button.onclick=()=>{main.src=url;thumbs.querySelectorAll("button").forEach(b=>b.classList.remove("active"));button.classList.add("active")};thumbs.append(button)});
+  urls.forEach((url,index)=>{const button=document.createElement("button");button.type="button";button.className="card-photo-thumb";button.setAttribute("aria-label","Show "+item.name+" photo "+(index+1));const image=document.createElement("img");image.src=url;image.alt="";image.loading="lazy";image.onerror=()=>{button.hidden=true};button.append(image);button.onclick=()=>{failed.delete(index);showPhoto(index);thumbs.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index))};thumbs.append(button)});
   box.append(thumbs);
  }
  return box;
