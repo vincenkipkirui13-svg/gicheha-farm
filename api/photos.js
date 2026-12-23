@@ -2,7 +2,7 @@ const {neon}=require('@neondatabase/serverless');
 const defaults=require('../photo-gallery.json');
 
 function database(){
-  const url=process.env.DATABASE_URL||process.env.POSTGRES_URL||process.env.POSTGRES_PRISMA_URL;
+  const url=process.env.FARM_DATABASE_URL||process.env.DATABASE_URL||process.env.POSTGRES_URL||process.env.POSTGRES_PRISMA_URL;
   if(!url) throw new Error('Persistent database is not configured');
   return neon(url);
 }
