@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
     return res.end('Invalid photo id');
   }
   try{
-    const url=process.env.DATABASE_URL||process.env.POSTGRES_URL||process.env.POSTGRES_PRISMA_URL;
+    const url=process.env.FARM_DATABASE_URL||process.env.DATABASE_URL||process.env.POSTGRES_URL||process.env.POSTGRES_PRISMA_URL;
     if(!url) throw new Error('Persistent database is not configured');
     const q=neon(url);
     const rows=await q`SELECT mime_type,data FROM gicheha_farm_photos WHERE id=${id} LIMIT 1`;
