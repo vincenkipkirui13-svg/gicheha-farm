@@ -47,7 +47,7 @@ function createPhotoBox(item){
    // Only fetch the first alternate thumbnail initially; load remaining photos on demand.
    if(photoIndex===1)image.src=url;else image.dataset.photoSrc=url;
    image.onerror=()=>{button.hidden=true};button.append(image);
-   button.onclick=()=>{if(!image.src&&image.dataset.photoSrc)image.src=image.dataset.photoSrc;failed.delete(photoIndex);showPhoto(photoIndex);thumbs.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index))};
+   button.onclick=()=>{if(!image.getAttribute("src")&&image.dataset.photoSrc)image.src=image.dataset.photoSrc;failed.delete(photoIndex);showPhoto(photoIndex);thumbs.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index))};
    thumbs.append(button);
   });
   box.append(thumbs);
