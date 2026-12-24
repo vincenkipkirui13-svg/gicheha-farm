@@ -29,7 +29,7 @@ module.exports=async(req,res)=>{
     res.statusCode=200;
     res.setHeader('Content-Type',type);
     res.setHeader('Content-Length',String(bytes.length));
-    res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+    res.setHeader('Cache-Control','public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=604800, immutable');
     res.setHeader('X-Content-Type-Options','nosniff');
     return res.end(bytes);
   }catch(error){
