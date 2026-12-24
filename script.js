@@ -26,7 +26,7 @@ function createPhotoBox(item){
  if(!urls.length){const span=document.createElement("span");span.textContent="ADD PHOTO IN ADMIN";box.append(span);return box}
  box.classList.remove("empty-photo");
  const frame=document.createElement("div");frame.className="card-main-photo-frame";
- const main=document.createElement("img");main.className="card-main-photo";main.alt=item.name+" photograph";main.loading="lazy";main.decoding="async";frame.append(main);box.append(frame);
+ const main=document.createElement("img");main.className="card-main-photo";main.alt=item.name+" photograph";main.loading="lazy";main.decoding="async";main.fetchPriority="low";frame.append(main);box.append(frame);
  let activeIndex=0;const failed=new Set();
  const showPhoto=index=>{activeIndex=index;main.src=urls[index];main.hidden=false;frame.classList.remove("empty-photo");frame.querySelector(".photo-load-fallback")?.remove();};
  main.onerror=()=>{
@@ -40,7 +40,16 @@ function createPhotoBox(item){
  showPhoto(0);
  if(urls.length>1){
   const thumbs=document.createElement("div");thumbs.className="card-photo-thumbs";
-  urls.forEach((url,index)=>{const button=document.createElement("button");button.type="button";button.className="card-photo-thumb";button.setAttribute("aria-label","Show "+item.name+" photo "+(index+1));const image=document.createElement("img");image.src=url;image.alt="";image.loading="lazy";image.onerror=()=>{button.hidden=true};button.append(image);button.onclick=()=>{failed.delete(index);showPhoto(index);thumbs.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index))};thumbs.append(button)});
+  urls.slice(1).forEach((url,index)=>{
+   const photoIndex=index+1;
+   const button=document.createElement("button");button.type="button";button.className="card-photo-thumb";button.setAttribute("aria-label","Show "+item.name+" photo "+(photoIndex+1));
+   const image=document.createElement("img");image.alt="";image.loading="lazy";image.decoding="async";image.fetchPriority="low";
+   // Only fetch the first alternate thumbnail initially; load remaining photos on demand.
+   if(photoIndex===1)image.src=url;else image.dataset.photoSrc=url;
+   image.onerror=()=>{button.hidden=true};button.append(image);
+   button.onclick=()=>{if(!image.src&&image.dataset.photoSrc)image.src=image.dataset.photoSrc;failed.delete(photoIndex);showPhoto(photoIndex);thumbs.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index))};
+   thumbs.append(button);
+  });
   box.append(thumbs);
  }
  return box;
